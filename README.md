@@ -6,6 +6,8 @@ Interactive static website for the rs2b2t Discord discussion archive, July–Dec
 
 In the repository **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save. Pages will serve `index.html`, `styles.css`, `app.js` and `data/`. The site uses relative paths and has no build dependencies.
 
+If no Pages build appears in **Actions** after enabling Pages, make a small commit to `main` from your own GitHub account (with a verified email address). GitHub Pages may require a push by an administrator before it publishes from a branch. The expected site URL is https://36y.github.io/rs2b2t-drama-calendar/.
+
 To preview locally, run `python -m http.server 8000` from the repository root and open http://localhost:8000 in your browser.
 
 ## What is included

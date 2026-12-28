@@ -1,0 +1,7 @@
+# Private source material must never be committed
+*private-replay*
+*chat logs*
+messages.json
+incidents.json
+uploads/
+*.zip

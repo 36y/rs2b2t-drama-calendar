@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive chronological index of the rs2b2t Discord discussions, with linked source messages and case-file narratives.">
+<meta name="theme-color" content="#111318"><title>rs2b2t // The Drama Archive</title>
+<link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><a href="#calendar" class="mark" aria-label="Drama archive home">R<span>2</span></a><div><strong>rs2b2t</strong><small>THE DRAMA ARCHIVE</small></div></div><nav aria-label="Main navigation"><button class="nav active" data-view="calendar">Calendar</button><button class="nav" data-view="stories">Case files</button><button class="nav" data-view="archive">All incidents</button></nav><button class="load-btn" id="loadLocal"><span class="small-dot"></span><span id="localLabel">Load private replay</span></button><input type="file" id="localFile" accept=".json,application/json" hidden></header>
+<main id="main">
+<section class="hero">
+<div class="hero-main"><p class="kicker"><span class="pulse"></span> JUL–DEC 2026 <span class="slash">/</span> DISCORD INDEX</p><h1>The drama<br><em>never ends.</em></h1><p class="hero-copy">Follow the disagreements, rivalries, policy arguments and turning points that shaped the rs2b2t Discord. Every indexed window takes you back to the original conversation.</p><div class="hero-actions"><button class="primary" id="explore">Explore the calendar <span>↘</span></button><button class="secondary" data-view="stories">Read the case files <span>↗</span></button></div></div>
+<aside class="hero-aside"><div class="hero-preview-head"><span class="kicker">ARCHIVE SIGNAL</span><span class="archive-status">● SNAPSHOT</span></div><div id="heroChart" class="hero-chart" aria-label="Monthly activity"></div><div class="hero-caption"><div><strong id="peakMonth">December</strong><small>Busiest month in archive</small></div><div class="hero-number" id="peakCount">—</div></div><div class="hairline"></div><div class="mini-stat"><span>Source coverage</span><b>6 channels</b></div><div class="mini-stat"><span>Primary dates</span><b>05 Jul → 28 Dec</b></div></aside>
+</section>
+<div id="stats" class="stats" aria-label="Archive counts"></div>
+<section id="filters" class="filters" aria-label="Archive filters">
+<div class="filter-title"><h2>Explore the archive</h2><span id="filterStatus" aria-live="polite"></span></div><div class="filter-row"><label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6"/></svg><input id="search" type="search" placeholder="Search incidents, people, storylines…" aria-label="Search incidents"></label><select id="channel" aria-label="Channel"><option value="">All channels</option></select><select id="arc" aria-label="Storyline"><option value="">All storylines</option></select><button id="clearFilters" class="secondary compact">Reset</button></div><div class="legend" id="legend"></div></section>
+<div id="loading" role="status">Loading the archive…</div>
+<div id="content" hidden>
+<section id="calendarView">
+<div class="section-title"><div><p class="kicker">CHRONOLOGY</p><h2>Calendar</h2></div><div class="section-note">Select a day to see its incidents.</div></div>
+<div id="months" class="month-row"></div>
+<div class="workspace">
+<div class="calendar-panel panel"><div class="panel-heading"><div><h3 id="monthName"></h3><p id="monthInfo"></p></div><div class="month-nav"><button id="prevMonth" class="icon-btn" aria-label="Previous month">‹</button><button id="nextMonth" class="icon-btn" aria-label="Next month">›</button></div></div><div class="weekday"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div id="calendarGrid" class="calendar-grid"></div><div class="calendar-foot"><span>Colored bars indicate categories.</span><button id="wholeMonth" class="text-btn">Show whole month</button></div></div>
+<div class="panel timeline-panel"><div class="panel-heading"><div><h3 id="timelineTitle"></h3><p id="timelineMeta"></p></div><button class="text-btn" data-view="archive">All incidents ↗</button></div><div id="timeline" class="timeline"></div></div>
+</div>
+<div class="section-title compact-head"><div><p class="kicker">THE BIG PICTURE</p><h2>Follow the storylines</h2></div><button class="secondary" data-view="stories">All case files ↗</button></div><div id="featured" class="featured"></div>
+</section>
+<section id="storiesView" hidden><div class="section-title"><div><p class="kicker">LONG-RUNNING DISCUSSIONS</p><h2>Case files</h2></div><p class="section-note">Narrative summaries of related exchanges. Click any milestone for its source sequence.</p></div><div id="caseGrid" class="case-grid"></div></section>
+<section id="archiveView" hidden><div class="section-title"><div><p class="kicker">SEARCHABLE INDEX</p><h2>All incidents</h2></div><div class="sort-row"><label for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="heat">Heated first</option></select><button id="exportCsv" class="secondary compact">CSV ↓</button></div></div><div id="archiveList" class="archive-list"></div><div class="pagination" id="pagination"></div></section>
+</div>
+<section class="method panel"><details><summary>About this archive and its limits <span>+</span></summary><div class="method-body"><p>Source: six HTML channel exports, 56,957 non-empty text messages. Discussion windows were screened using conflict cues, then excerpt-reviewed and titled where useful. Some overlapping windows represent stages of the same discussion. Labels are editorial, not verified findings of misconduct. External controversies are accounts discussed in this server, not independently verified. The unreviewed category is optional and may contain ordinary conversation or false positives.</p><p>Public data contains only descriptions, exported display aliases, dates and source-message links. Original messages require Discord permission. The optional private replay file is read into this browser’s memory only; it is not sent to a server and is cleared when you refresh. Dates and times are as exported; timezone is not asserted. Image-only and voice content, deleted or missing chat and some subtle disagreements are outside the text analysis.</p><div id="coverageTable"></div></div></details></section>
+</main>
+<footer><span>rs2b2t / Discussion archive</span><span>Snapshot through 28 Dec 2026, 00:39 · Not affiliated with Discord</span></footer>
+<dialog id="incidentDialog" aria-labelledby="dialogTitle"><div class="dialog-top"><span class="kicker">INCIDENT DOSSIER</span><button id="closeDialog" class="icon-btn" aria-label="Close incident">×</button></div><div id="dialogContent"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

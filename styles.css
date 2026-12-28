@@ -136,3 +136,13 @@ dialog{max-width:min(780px,100vw - 24px);width:780px;max-height:90dvh;border:1px
 .hs-empty{padding:15px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:1100px){.hs-profile-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.hs-podium{grid-template-columns:repeat(2,minmax(0,1fr))}.hs-history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#highscoresView{scroll-margin-top:12px}.topbar .nav{font-size:11px;padding:7px 5px;white-space:nowrap}.hs-header{flex-direction:column;align-items:flex-start;padding:15px 0;gap:15px}.hs-header h1{font-size:clamp(36px,10vw,58px)}.hs-season{min-width:0}.hs-season strong{font-size:18px}.hs-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hs-overview-stat{padding:12px}.hs-overview-stat strong{font-size:30px}.hs-controls{padding:12px}.hs-filter-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hs-search-row .search{flex:1 1 100%;max-width:100%}.hs-results{margin-left:0;font-size:10px}.hs-podium{gap:7px}.hs-spotlight{padding:12px 9px}.hs-spotlight-player{font-size:12px}.hs-spotlight strong{font-size:31px}.hs-table-wrap{max-height:550px}.hs-table .hs-rank-col{width:46px;min-width:46px;max-width:46px;padding:8px 5px}.hs-table .hs-name-col{left:46px;min-width:148px;max-width:175px;padding:8px}.hs-table td,.hs-table th{padding:9px 10px}.hs-profile-title{align-items:flex-start;flex-direction:column}.hs-profile-identity>.hs-avatar{width:45px;height:45px;font-size:16px}.hs-profile-grid{grid-template-columns:1fr}.hs-profile-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.hs-profile-metric{padding:10px}.hs-history-grid{grid-template-columns:1fr}.hs-history .panel-heading{align-items:flex-start;flex-direction:column}.hs-history .panel-heading select{width:100%}}
+
+/* Dedicated case navigation */
+a.case-preview{display:flex;text-decoration:none;color:inherit;min-width:0}
+a.case-preview:hover{border-color:var(--case-color,var(--gold))}
+#caseGrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:12px}
+#caseGrid .case-preview{height:100%}
+.case-related-link{display:inline-block;margin:4px 6px 0 0;color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px}
+.case-related-link:hover{border-color:var(--gold)}
+@media(max-width:1000px){#caseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#caseGrid{grid-template-columns:1fr}}

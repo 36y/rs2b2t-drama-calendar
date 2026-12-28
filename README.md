@@ -14,7 +14,7 @@ To preview locally, run `python -m http.server 8000` from the repository root an
 
 - Calendar across six months, with filters and a searchable incident index.
 - 344 labelled conversation windows; 220 optional unreviewed candidate windows.
-- Eleven detailed, source-linked case files with chronological milestones.
+- Eleven dedicated, shareable case-study pages at `cases/<case-id>/`, with chronological milestones, inline expandable transcripts, source links, participant links and a case index.
 - A verbatim chronological message sequence for each indexed incident, with marked privacy redactions where needed and an original Discord link beside every message.
 - Shareable incident links, local conversation replay, and filtered CSV export.
 - Highscores tab with sortable participation counts, unique source messages, key-source appearances, filters, player profiles, comparisons, co-participants, case-file links and source-linked incident histories. Highscores count appearances, not who started arguments or who was at fault; candidate windows are excluded by default.
@@ -25,7 +25,7 @@ The site includes original text for 6,283 unique messages across the indexed dis
 
 ## Data layout
 
-`data/archive.json` contains source coverage and case files. The numbered files contain incident records by month. The messages-MM.json files contain corresponding public message text, with marked redactions where needed. Each public source sequence contains tuples of export time, index into displayed aliases, Discord message ID and key-source indicator. The optional replay file uses the format:
+`data/archive.json` contains source coverage and case files. The numbered files contain incident records by month. Dedicated case pages share `case.js` and `case.css`; regenerate the static entrypoints after adding or renaming a case with `python scripts/generate-case-pages.py` from the repository root. Legacy `#case=<case-id>` links redirect to the dedicated pages. The messages-MM.json files contain corresponding public message text, with marked redactions where needed. Each public source sequence contains tuples of export time, index into displayed aliases, Discord message ID and key-source indicator. The optional replay file uses the format:
 
 ```json
 {"format":"rs2b2t-private-replay-v1","messages":{"DISCORD_MESSAGE_ID":"Original text"}}

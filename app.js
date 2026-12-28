@@ -22,10 +22,10 @@ function matching(){return dataset.filter(e=>state.kind.has(e.kind)&&(!state.cha
 function eventLink(e){return '#incident='+encodeURIComponent(e.id);}
 function grouped(e){return e.people.length>0?e.people.slice(0,5).join(' · ')+(e.people.length>5?' +'+(e.people.length-5):''):'Speakers in source';}
 function card(e,summary=false){return '<button class="event-card '+e.kind+'" data-incident="'+esc(e.id)+'"><div class="event-meta"><span class="event-category"><i class="dot"></i> '+esc(LABEL[e.kind])+'</span><span>·</span><span>'+esc(prettyDate(e.date))+' · '+esc(e.start)+'</span><span>#'+esc(e.channel)+'</span></div><h3>'+esc(e.title)+'</h3><span class="arrow">↗</span><div class="event-people">'+esc(grouped(e))+' · '+e.sequence.length+' messages</div>'+(summary&&e.summary?'<p class="event-summary">'+esc(e.summary)+'</p>':'')+'</button>';}
-function setView(view,opts={}){if(!['calendar','stories','archive'].includes(view))view='calendar';state.view=view;
+function setView(view,opts={}){if(!['calendar','stories','archive','highscores'].includes(view))view='calendar';state.view=view;
   if(!opts.nohash)history.replaceState(null,'','#'+view);
   stopReplay();if($('incidentDialog').open)$('incidentDialog').close();
-  render();if(opts.scroll) $('filters').hidden?$('storiesView').scrollIntoView({block:'start'}):$('filters').scrollIntoView({block:'start'});
+  render();if(opts.scroll) (view==='highscores'?$('highscoresView'):view==='stories'?$('storiesView'):$('filters')).scrollIntoView({block:'start'});
 }
 function renderGlobal(){
  const reviewed=dataset.filter(e=>e.kind!=='U'), total=Object.values(meta.channels).reduce((a,b)=>a+b,0), dates=new Set(reviewed.map(e=>e.date)), uniqueSources=new Set(dataset.flatMap(e=>e.sequence.map(m=>m[2])));
@@ -45,7 +45,7 @@ function renderGlobal(){
 function renderFilters(rows){
  $('filterStatus').textContent=count(rows.length)+' / '+count(dataset.length)+' discussion windows';
  $('legend').innerHTML=ORDER.map(k=>'<button class="'+k+(state.kind.has(k)?' on':'')+'" data-kind="'+k+'" aria-pressed="'+state.kind.has(k)+'"><span class="dot"></span>'+esc(LABEL[k])+' · '+dataset.filter(e=>e.kind===k).length+'</button>').join('');
- $('filters').hidden=state.view==='stories'; $('search').value=state.query;$('channel').value=state.channel;$('arc').value=state.arc;
+ $('filters').hidden=state.view==='stories'||state.view==='highscores'; $('search').value=state.query;$('channel').value=state.channel;$('arc').value=state.arc;
 }
 function renderCalendar(rows){
  const prefix=iso(state.month).slice(0,7), monthRows=rows.filter(e=>e.date.startsWith(prefix)), dayMap=new Map();
@@ -77,8 +77,8 @@ function renderArchive(rows){
 function render(){
  if(!meta)return;const rows=matching();renderFilters(rows);
  $$('nav .nav').forEach(b=>{b.classList.toggle('active',b.dataset.view===state.view);b.setAttribute('aria-current',b.dataset.view===state.view?'page':'false')});
- $('calendarView').hidden=state.view!=='calendar';$('storiesView').hidden=state.view!=='stories';$('archiveView').hidden=state.view!=='archive';
- if(state.view==='calendar')renderCalendar(rows);else if(state.view==='archive')renderArchive(rows);
+ $('calendarView').hidden=state.view!=='calendar';$('storiesView').hidden=state.view!=='stories';$('archiveView').hidden=state.view!=='archive';$('highscoresView').hidden=state.view!=='highscores';$('hero').hidden=state.view==='highscores';$('stats').hidden=state.view==='highscores';
+ if(state.view==='calendar')renderCalendar(rows);else if(state.view==='archive')renderArchive(rows);else if(state.view==='highscores')renderHighscores();
 }
 function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
 function color(name){let n=0;for(const c of name)n=(n+c.codePointAt(0))%PALS.length;return PALS[n]}
@@ -110,8 +110,9 @@ function caseNavigate(id){setView('stories',{nohash:true});history.pushState(nul
 function route(){
  if(!meta)return;const h=location.hash.slice(1);
  if(h.startsWith('incident=')){const id=decodeURIComponent(h.slice(9));openIncident(id,true);return}
+ if(h.startsWith('player=')){hsState.player=decodeURIComponent(h.slice(7));setView('highscores',{nohash:true});requestAnimationFrame(()=>$('hsProfile').scrollIntoView({block:'start'}));return}
  if(h.startsWith('case=')){setView('stories',{nohash:true});requestAnimationFrame(()=>document.getElementById('case-'+decodeURIComponent(h.slice(5)))?.scrollIntoView({block:'start'}));return}
- setView(['calendar','stories','archive'].includes(h)?h:'calendar',{nohash:true})
+ setView(['calendar','stories','archive','highscores'].includes(h)?h:'calendar',{nohash:true})
 }
 function exportCSV(){
  const sanitize=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -159,7 +160,7 @@ async function init(){
   const files=['archive',...MONTHS.map((_,i)=>String(i+7).padStart(2,'0')),...MONTHS.map((_,i)=>'messages-'+String(i+7).padStart(2,'0'))];
   const result=await Promise.all(files.map(async name=>{const r=await fetch('./data/'+name+'.json');if(!r.ok)throw Error('Unable to load '+name);return r.json()}));
   meta=result[0];Object.assign(publicTexts,...result.slice(7));dataset=result.slice(1,7).flat().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)||a.id.localeCompare(b.id));
-  incidents=new Map(dataset.map(e=>[e.id,e]));renderGlobal();renderStories();setup();$('loading').hidden=true;$('content').hidden=false;route();
+  incidents=new Map(dataset.map(e=>[e.id,e]));renderGlobal();renderStories();setup();setupHighscores();$('loading').hidden=true;$('content').hidden=false;route();
  }catch(err){$('loading').textContent='The archive could not load. Serve this folder over HTTP (e.g. GitHub Pages) rather than opening index.html directly. '+err.message;console.error(err)}
 }
 init();

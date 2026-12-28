@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An interactive chronological index of the rs2b2t Discord discussions, with linked source messages and case-file narratives.">
 <meta name="theme-color" content="#111318"><title>rs2b2t // The Drama Archive</title>
-<link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+<link rel="stylesheet" href="styles.css"><script src="highscores.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
-<header class="topbar"><div class="brand"><a href="#calendar" class="mark" aria-label="Drama archive home">R<span>2</span></a><div><strong>rs2b2t</strong><small>THE DRAMA ARCHIVE</small></div></div><nav aria-label="Main navigation"><button class="nav active" data-view="calendar">Calendar</button><button class="nav" data-view="stories">Case files</button><button class="nav" data-view="archive">All incidents</button></nav><button class="load-btn" id="loadLocal"><span class="small-dot"></span><span id="localLabel">Load private replay</span></button><input type="file" id="localFile" accept=".json,application/json" hidden></header>
+<header class="topbar"><div class="brand"><a href="#calendar" class="mark" aria-label="Drama archive home">R<span>2</span></a><div><strong>rs2b2t</strong><small>THE DRAMA ARCHIVE</small></div></div><nav aria-label="Main navigation"><button class="nav active" data-view="calendar">Calendar</button><button class="nav" data-view="stories">Case files</button><button class="nav" data-view="archive">All incidents</button><button class="nav hs-nav" data-view="highscores">Highscores</button></nav><button class="load-btn" id="loadLocal"><span class="small-dot"></span><span id="localLabel">Load private replay</span></button><input type="file" id="localFile" accept=".json,application/json" hidden></header>
 <main id="main">
-<section class="hero">
+<section class="hero" id="hero">
 <div class="hero-main"><p class="kicker"><span class="pulse"></span> JUL–DEC 2026 <span class="slash">/</span> DISCORD INDEX</p><h1>The drama<br><em>never ends.</em></h1><p class="hero-copy">Follow the disagreements, rivalries, policy arguments and turning points that shaped the rs2b2t Discord. Read the original conversation in order, replay it message by message, or jump directly to Discord.</p><div class="hero-actions"><button class="primary" id="explore">Explore the calendar <span>↘</span></button><button class="secondary" data-view="stories">Read the case files <span>↗</span></button></div></div>
 <aside class="hero-aside"><div class="hero-preview-head"><span class="kicker">ARCHIVE SIGNAL</span><span class="archive-status">● SNAPSHOT</span></div><div id="heroChart" class="hero-chart" aria-label="Monthly activity"></div><div class="hero-caption"><div><strong id="peakMonth">December</strong><small>Busiest month in archive</small></div><div class="hero-number" id="peakCount">—</div></div><div class="hairline"></div><div class="mini-stat"><span>Source coverage</span><b>6 channels</b></div><div class="mini-stat"><span>Primary dates</span><b>05 Jul → 28 Dec</b></div></aside>
 </section>
@@ -29,6 +29,30 @@
 </section>
 <section id="storiesView" hidden><div class="section-title"><div><p class="kicker">LONG-RUNNING DISCUSSIONS</p><h2>Case files</h2></div><p class="section-note">Narrative summaries of related exchanges. Click any milestone for its source sequence.</p></div><div id="caseGrid" class="case-grid"></div></section>
 <section id="archiveView" hidden><div class="section-title"><div><p class="kicker">SEARCHABLE INDEX</p><h2>All incidents</h2></div><div class="sort-row"><label for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="heat">Heated first</option></select><button id="exportCsv" class="secondary compact">CSV ↓</button></div></div><div id="archiveList" class="archive-list"></div><div class="pagination" id="pagination"></div></section>
+<section id="highscoresView" hidden>
+ <header class="hs-header">
+  <div><p class="kicker"><span class="pulse"></span> RS2B2T / PLAYER ACTIVITY</p><h1>Drama <em>Highscores</em></h1><p>Compare who participated in the most indexed discussions, who appeared in heated exchanges and who was active across the archive.</p></div>
+  <div class="hs-season"><span class="kicker">ARCHIVE SEASON</span><strong>Jul–Dec 2026</strong><span id="hsScope"></span></div>
+ </header>
+ <div id="hsOverview" class="hs-overview"></div>
+ <section class="panel hs-controls" aria-label="Highscores filters">
+  <div class="hs-filter-top"><h2>Rankings</h2><button class="secondary compact" id="hsExport">Export CSV ↓</button></div>
+  <div class="hs-filter-row">
+   <label class="hs-field"><span>Rank by</span><select id="hsMetric" aria-label="Ranking metric"></select></label>
+   <label class="hs-field"><span>Month</span><select id="hsMonth"><option value="">All months</option></select></label>
+   <label class="hs-field"><span>Channel</span><select id="hsChannel"><option value="">All channels</option></select></label>
+   <label class="hs-field"><span>Discussion type</span><select id="hsType"><option value="reviewed">Labelled windows</option><option value="conflict">Heated + debates</option><option value="H">Heated disputes only</option><option value="D">Debates only</option><option value="G">Complaints only</option><option value="E">External discussions</option><option value="B">Banter / minor friction</option><option value="all">Include unreviewed candidates</option><option value="U">Unreviewed candidates only</option></select></label>
+  </div>
+  <div class="hs-filter-row hs-search-row"><label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6"/></svg><input id="hsSearch" type="search" placeholder="Find a player by display name…" aria-label="Find a player"></label><button class="secondary compact" id="hsReset">Reset filters</button><span id="hsResults" class="hs-results" aria-live="polite"></span></div>
+ </section>
+ <div id="hsPodium" class="hs-podium"></div>
+ <section class="panel hs-leaderboard">
+  <div class="panel-heading"><div><h3 id="hsTableTitle">Player highscores</h3><p>Click a name for their incident history. Click a column header to change the ranking.</p></div></div>
+  <div class="hs-table-wrap" tabindex="0" aria-label="Scrollable player leaderboard"><table class="hs-table"><thead id="hsTableHead"></thead><tbody id="hsTableBody"></tbody></table></div><div id="hsTableFooter" class="hs-table-footer"></div>
+ </section>
+ <section id="hsProfile" class="hs-profile" aria-labelledby="hsProfileTitle"></section>
+ <section class="method panel hs-method"><details><summary>How highscores are calculated <span>+</span></summary><div class="method-body"><p>A player receives one appearance per indexed discussion window in which their exported display alias authored at least one message. Heated, debate, complaint, external and banter counts reflect that window’s editorial label. Key-source appearances mean at least one message from that player was selected as a source during review; they are not a measure of fault or who started an argument.</p><p>Message counts deduplicate message IDs within the current filters. Active days are distinct exported dates; case files are distinct linked narratives. Co-participants are other aliases appearing in the same conversation window, not necessarily opponents. Counts may include context messages. A continuing event can have more than one window. Display names are not a verified identity, and aliases can change. Unreviewed candidates are excluded by default. No score measures culpability or harassment.</p><p>All figures refer to indexed windows, not total Discord activity. Filters recalculate the ranks; player-name search only narrows the displayed table. Tied metric values share the same rank.</p></div></details></section>
+</section>
 </div>
 <section class="method panel"><details><summary>About this archive and its limits <span>+</span></summary><div class="method-body"><p>Source: six HTML channel exports, 56,957 non-empty text messages. Discussion windows were screened using conflict cues, then excerpt-reviewed and titled where useful. Some overlapping windows represent stages of the same discussion. Labels are editorial, not verified findings of misconduct. External controversies are accounts discussed in this server, not independently verified. The unreviewed category is optional and may contain ordinary conversation or false positives.</p><p>The public archive includes the original text of indexed conversation windows, with sensitive identifiers, links, credentials and some private or sensitive off-topic content marked as omitted. Original Discord jump links require server access. The optional private replay file replaces redacted public text only in your local browser memory; it is not uploaded and is cleared on refresh. Dates and times are as exported; timezone is not asserted. Image-only and voice content, deleted or missing chat and some subtle disagreements are outside the text analysis.</p><div id="coverageTable"></div></div></details></section>
 </main>

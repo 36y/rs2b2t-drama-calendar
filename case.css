@@ -75,3 +75,14 @@
 .case-entry-header .category.E{--c:var(--violet)}
 .case-entry-header .category.B,.case-entry-header .category.U{--c:var(--grey)}
 @media(max-width:550px){.case-messages .message{grid-template-columns:minmax(0,1fr) auto}}
+
+/* Long cases are divided into clickable chronological chapters. */
+.case-chapters{display:flex;flex-wrap:wrap;gap:7px;margin:-12px 0 26px}
+.case-chapters[hidden]{display:none}
+.case-chapters a{background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px;text-decoration:none;padding:8px 11px}
+.case-chapters a:hover{color:var(--case-accent);border-color:var(--case-accent)}
+.case-chapter-heading{font-size:22px;line-height:1.25;letter-spacing:-.035em;color:var(--case-accent);margin:25px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px;scroll-margin-top:86px}
+.case-chapter-heading:first-child{margin-top:0}
+.case-side-panel nav a.case-contents-chapter{color:var(--case-accent);font-weight:750;border-bottom:0;padding:10px 4px 3px}
+.case-entry-header .category.C{--c:var(--grey);color:var(--grey)}
+@media(max-width:550px){.case-chapter-heading{font-size:19px;scroll-margin-top:10px}.case-chapters{margin:-6px 0 18px}.case-chapters a{padding:6px 8px;font-size:11px}}

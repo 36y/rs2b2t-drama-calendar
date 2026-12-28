@@ -146,3 +146,6 @@ a.case-preview:hover{border-color:var(--case-color,var(--gold))}
 .case-related-link:hover{border-color:var(--gold)}
 @media(max-width:1000px){#caseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#caseGrid{grid-template-columns:1fr}}
+
+/* Context sources are case evidence, not scored drama incidents. */
+.dossier-meta.C{--c:var(--grey)}

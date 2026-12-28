@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const MONTHS=['07','08','09','10','11','12'];
 const ROOT='../../';
-const LABEL={H:'Heated dispute',D:'Debate / disagreement',G:'Complaint / grievance',E:'External discussion',B:'Banter / minor friction',U:'Unreviewed candidate'};
+const LABEL={H:'Heated dispute',D:'Debate / disagreement',G:'Complaint / grievance',E:'External discussion',B:'Banter / minor friction',U:'Unreviewed candidate',C:'Historical context'};
 const COLORS={gold:'#f5bc6d',teal:'#7ac7ba',coral:'#ef7f79',violet:'#bbabf5'};
 const PALS=['#735b88','#805d43','#416d68','#5d6d96','#9a5a69','#5e7353','#79725b'];
 const fmt=n=>n.toLocaleString('en-GB');
@@ -31,9 +31,12 @@ function renderMessages(e){
  $('shown-'+e.id).textContent=seq.length+' / '+e.sequence.length+' messages';
 }
 function renderTimeline(){
- $('caseTimeline').innerHTML=timeline.map(({id,label,desc,e},i)=>'<article class="case-milestone" id="milestone-'+esc(id)+'"><div class="case-number">'+String(i+1).padStart(2,'0')+'</div><div class="panel case-entry"><div class="case-entry-header"><span class="case-date">'+esc(date(e.date))+' · '+esc(e.start)+(e.end!==e.start?'–'+esc(e.end):'')+' · #'+esc(e.channel)+'</span><span class="category '+e.kind+'"><i class="dot"></i>'+esc(LABEL[e.kind]||'Discussion')+'</span></div><h3>'+esc(label)+'</h3><p class="case-desc">'+esc(desc)+'</p><div class="case-speakers">'+e.people.map(name=>'<a href="'+profile(name)+'">'+esc(name)+'</a>').join('')+'</div><details class="case-transcript" data-incident="'+esc(id)+'"><summary><span>Read chat transcript</span><small id="shown-'+esc(id)+'">'+e.sequence.length+' messages</small><span class="case-chevron" aria-hidden="true">⌄</span></summary><div id="messages-'+esc(id)+'" class="case-messages"></div></details><div class="case-entry-links"><a href="'+incident(id)+'">Interactive replay ↗</a><a href="'+source(e,e.sequence[0][2])+'" target="_blank" rel="noopener noreferrer">Original Discord ↗</a><a class="case-permalink" href="#milestone-'+esc(id)+'" aria-label="Link to this milestone">#</a></div></div></article>').join('');
+ const chapters=new Map(story.chapters||[]);
+ const chapter=id=>chapters.has(id)?'<h2 class="case-chapter-heading" id="chapter-'+esc(id)+'">'+esc(chapters.get(id))+'</h2>':'';
+ if($('caseChapters')&&chapters.size){$('caseChapters').hidden=false;$('caseChapters').innerHTML=[...chapters].map(([id,name])=>'<a href="#chapter-'+esc(id)+'">'+esc(name)+'</a>').join('')}
+ $('caseTimeline').innerHTML=timeline.map(({id,label,desc,e},i)=>chapter(id)+'<article class="case-milestone" id="milestone-'+esc(id)+'"><div class="case-number">'+String(i+1).padStart(2,'0')+'</div><div class="panel case-entry"><div class="case-entry-header"><span class="case-date">'+esc(date(e.date))+' · '+esc(e.start)+(e.end!==e.start?'–'+esc(e.end):'')+' · #'+esc(e.channel)+'</span><span class="category '+e.kind+'"><i class="dot"></i>'+esc(LABEL[e.kind]||'Discussion')+'</span></div><h3>'+esc(label)+'</h3><p class="case-desc">'+esc(desc)+'</p><div class="case-speakers">'+e.people.map(name=>'<a href="'+profile(name)+'">'+esc(name)+'</a>').join('')+'</div><details class="case-transcript" data-incident="'+esc(id)+'"><summary><span>Read chat transcript</span><small id="shown-'+esc(id)+'">'+e.sequence.length+' messages</small><span class="case-chevron" aria-hidden="true">⌄</span></summary><div id="messages-'+esc(id)+'" class="case-messages"></div></details><div class="case-entry-links"><a href="'+incident(id)+'">Interactive replay ↗</a><a href="'+source(e,e.sequence[0][2])+'" target="_blank" rel="noopener noreferrer">Original Discord ↗</a><a class="case-permalink" href="#milestone-'+esc(id)+'" aria-label="Link to this milestone">#</a></div></div></article>').join('');
  document.querySelectorAll('.case-transcript').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){const row=timeline.find(x=>x.id===d.dataset.incident);if(row)renderMessages(row.e)}}));
- $('caseContents').innerHTML=timeline.map(({id,label,e},i)=>'<a href="#milestone-'+esc(id)+'"><span>'+String(i+1).padStart(2,'0')+'</span><div>'+esc(label)+'<small>'+esc(date(e.date))+'</small></div></a>').join('');
+ $('caseContents').innerHTML=timeline.map(({id,label,e},i)=>(chapters.has(id)?'<a class="case-contents-chapter" href="#chapter-'+esc(id)+'">'+esc(chapters.get(id))+'</a>':'')+'<a href="#milestone-'+esc(id)+'"><span>'+String(i+1).padStart(2,'0')+'</span><div>'+esc(label)+'<small>'+esc(date(e.date))+'</small></div></a>').join('');
 }
 function renderOverview(){
  document.body.style.setProperty('--case-accent',COLORS[story.color]||COLORS.gold);
@@ -60,7 +63,7 @@ async function copyLink(){
 }
 function jumpToHash(){
  const id=location.hash.slice(1);
- if(id.startsWith('milestone-')){
+ if(id.startsWith('milestone-')||id.startsWith('chapter-')){
   const el=$(id);if(el)el.scrollIntoView({block:'start'});
  }
 }

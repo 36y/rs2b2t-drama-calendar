@@ -28,6 +28,7 @@ for case in cases:
  <div id="caseLoading" role="status">Loading the case timeline…</div>
  <div id="caseContent" hidden>
   <div id="caseStats" class="case-stats" aria-label="Case statistics"></div>
+  <nav id="caseChapters" class="case-chapters" aria-label="Case chapters" hidden></nav>
   <div class="case-layout">
    <section class="case-timeline" aria-labelledby="timelineHeading">
     <div class="case-tools"><div><h2 id="timelineHeading">The timeline</h2><p>Read the milestones in order, then open the original chat.</p></div><div class="case-controls"><button class="secondary compact" id="expandAll">Expand all</button><button class="secondary compact" id="collapseAll">Collapse all</button><label class="case-toggle"><input type="checkbox" id="keyOnly"> Key sources only</label></div></div>

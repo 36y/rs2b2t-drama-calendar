@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), $$=sel=>Array.from(document.querySelectorAll(sel));
 const MONTHS=['July','August','September','October','November','December'];
-const ORDER=['H','D','G','E','B','U'], LABEL={H:'Heated dispute',D:'Debate / disagreement',G:'Complaint / grievance',E:'External discussion',B:'Banter / minor friction',U:'Unreviewed candidate'};
+const ORDER=['H','D','G','E','B','U'], LABEL={H:'Heated dispute',D:'Debate / disagreement',G:'Complaint / grievance',E:'External discussion',B:'Banter / minor friction',U:'Unreviewed candidate',C:'Historical context'};
 const COLORS={gold:'var(--gold)',teal:'var(--teal)',coral:'var(--red)',violet:'var(--violet)'};
 const PALS=['#735b88','#805d43','#416d68','#5d6d96','#9a5a69','#5e7353','#79725b'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -28,12 +28,12 @@ function setView(view,opts={}){if(!['calendar','stories','archive','highscores']
   render();if(opts.scroll) (view==='highscores'?$('highscoresView'):view==='stories'?$('storiesView'):$('filters')).scrollIntoView({block:'start'});
 }
 function renderGlobal(){
- const reviewed=dataset.filter(e=>e.kind!=='U'), total=Object.values(meta.channels).reduce((a,b)=>a+b,0), dates=new Set(reviewed.map(e=>e.date)), uniqueSources=new Set(dataset.flatMap(e=>e.sequence.map(m=>m[2])));
+ const reviewed=dataset.filter(e=>e.kind!=='U'), total=Object.values(meta.channels).reduce((a,b)=>a+b,0), dates=new Set(reviewed.map(e=>e.date)), uniqueSources=new Set([...incidents.values()].flatMap(e=>e.sequence.map(m=>m[2])));
  $('stats').innerHTML=[
  ['',''+count(total),'Messages screened','Six exported text channels'],
  ['',''+count(reviewed.length),'Labelled discussion windows','Plus '+count(dataset.length-reviewed.length)+' unreviewed candidates'],
  ['heat',''+count(reviewed.filter(e=>e.kind==='H').length),'Heated dispute windows','Editorial category, not unique feuds'],
- ['',''+count(uniqueSources.size),'Unique source messages',dates.size+' dates with labelled windows']
+ ['',''+count(uniqueSources.size),'Unique source messages',dates.size+' labelled dates · incl. case context']
  ].map(([cl,n,h,s])=>'<div class="stat '+cl+'"><strong>'+n+'</strong><span>'+h+'</span><small>'+s+'</small></div>').join('');
  const bars=MONTHS.map((m,i)=>({m,i:i+7,v:reviewed.filter(e=>e.date.startsWith(iso(i+7).slice(0,7))).length})),peak=bars.reduce((a,b)=>a.v>=b.v?a:b);
  $('heroChart').innerHTML=bars.map(b=>'<button class="'+(b===peak?'peak':'')+'" data-month="'+b.i+'" aria-label="'+esc(b.m)+': '+b.v+' labelled windows"><i style="height:'+Math.max(4,b.v/peak.v*85)+'%"></i><small>'+b.m.slice(0,3)+'</small></button>').join('');
@@ -146,7 +146,7 @@ function setup(){
  const file=ev.target.files?.[0];ev.target.value='';if(!file)return;
  try{if(file.size>35_000_000)throw Error('Replay file is too large.');const obj=JSON.parse(await file.text());
  if(obj.format!=='rs2b2t-private-replay-v1'||!obj.messages||typeof obj.messages!=='object'||Array.isArray(obj.messages))throw Error('Choose the supplied private replay JSON file.');
- const sourceIds=new Set(dataset.flatMap(e=>e.sequence.map(s=>s[2]))), next=Object.create(null);let n=0;
+ const sourceIds=new Set([...incidents.values()].flatMap(e=>e.sequence.map(s=>s[2]))), next=Object.create(null);let n=0;
  for(const [id,t] of Object.entries(obj.messages))if(sourceIds.has(id)&&typeof t==='string'){next[id]=t;n++}
  if(!n)throw Error('No matching conversation messages in this file.');
  localTexts=next;updateLocal();if(current&&$('incidentDialog').open)openIncident(current.id,true);render();showToast(count(n)+' private messages loaded into this browser.');
@@ -161,7 +161,7 @@ async function init(){
   const files=['archive',...MONTHS.map((_,i)=>String(i+7).padStart(2,'0')),...MONTHS.map((_,i)=>'messages-'+String(i+7).padStart(2,'0'))];
   const result=await Promise.all(files.map(async name=>{const r=await fetch('./data/'+name+'.json');if(!r.ok)throw Error('Unable to load '+name);return r.json()}));
   meta=result[0];Object.assign(publicTexts,...result.slice(7));dataset=result.slice(1,7).flat().sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)||a.id.localeCompare(b.id));
-  incidents=new Map(dataset.map(e=>[e.id,e]));renderGlobal();renderStories();setup();setupHighscores();$('loading').hidden=true;$('content').hidden=false;route();
+  incidents=new Map(dataset.map(e=>[e.id,e]));dataset=dataset.filter(e=>e.kind!=='C');renderGlobal();renderStories();setup();setupHighscores();$('loading').hidden=true;$('content').hidden=false;route();
  }catch(err){$('loading').textContent='The archive could not load. Serve this folder over HTTP (e.g. GitHub Pages) rather than opening index.html directly. '+err.message;console.error(err)}
 }
 init();

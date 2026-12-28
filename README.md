@@ -13,15 +13,15 @@ To preview locally, run `python -m http.server 8000` from the repository root an
 ## What is included
 
 - Calendar across six months, with filters and a searchable incident index.
-- 326 labelled conversation windows; 220 optional unreviewed candidate windows.
-- Ten detailed, source-linked case files with chronological milestones.
+- 344 labelled conversation windows; 220 optional unreviewed candidate windows.
+- Eleven detailed, source-linked case files with chronological milestones.
 - A verbatim chronological message sequence for each indexed incident, with marked privacy redactions where needed and an original Discord link beside every message.
 - Shareable incident links, local conversation replay, and filtered CSV export.
 - Highscores tab with sortable participation counts, unique source messages, key-source appearances, filters, player profiles, comparisons, co-participants, case-file links and source-linked incident histories. Highscores count appearances, not who started arguments or who was at fault; candidate windows are excluded by default.
 
 The supplied six channel exports contain 56,957 non-empty text messages. The labels are editorial descriptions, **not** findings of misconduct; unreviewed candidates may be false positives. Windows can overlap or represent different stages of a continuing conversation. Dates/times are copied as displayed in the exports. Image-only, attachment-only and voice material were not interpreted.
 
-The site includes original text for 6,172 unique messages across the indexed discussion windows, with sensitive identifiers, links and certain sensitive content marked as omitted. The raw ZIP and unrelated server history are not in the repository. The optional private replay JSON (provided separately to the archive owner) restores original unredacted text in local browser memory via **Load private replay**. It is not uploaded. Refreshing clears it.
+The site includes original text for 6,283 unique messages across the indexed discussion windows, with sensitive identifiers, links and certain sensitive content marked as omitted. The raw ZIP and unrelated server history are not in the repository. The optional private replay JSON (provided separately to the archive owner) restores original unredacted text in local browser memory via **Load private replay**. It is not uploaded. Refreshing clears it.
 
 ## Data layout
 
